@@ -1,4 +1,4 @@
-import * as functions from 'firebase-functions/v1'
+import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import * as admin from 'firebase-admin'
 
 // Initialize Firebase Admin SDK
@@ -35,24 +35,31 @@ interface MailPayload {
   replyTo?: string
 }
 
-// Cloud Function that triggers when a new order is created
-export const onOrderCreated = functions
-    .runWith({
+// Cloud Function (Gen 2) that triggers when a new order is created
+export const onOrderCreated = onDocumentCreated(
+    {
+        document: 'orders/{orderId}',
+        region: 'asia-south1',
         timeoutSeconds: 60,
-    })
-    .region('asia-south1')
-    .firestore
-    .document('orders/{orderId}')
-    .onCreate(async (snapshot: functions.firestore.DocumentSnapshot, context: functions.EventContext) => {
+        memory: '256MiB',
+        minInstances: 0,
+    },
+    async (event) => {
         try {
-            const orderData = snapshot.data() as OrderData
-      
+            const snapshot = event.data
+            if (!snapshot) {
+                console.log('No order snapshot found')
+                return
+            }
+
+            const orderData = snapshot.data() as OrderData | undefined
+
             if (!orderData) {
                 console.log('No order data found')
                 return
             }
 
-            console.log(`New order created: ${context.params.orderId}`)
+            console.log(`New order created: ${event.params.orderId}`)
 
             // Generate email content
             const adminEmailContent = generateAdminEmailContent(orderData)
