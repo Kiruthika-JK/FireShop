@@ -4,16 +4,20 @@ const { generateProductSEO } = require('./product-seo');
 const fs = require('fs');
 const path = require('path');
 
-// Firebase configuration
+// Firebase configuration (load from environment, e.g. node --env-file=.env scripts/import-products.js)
 const firebaseConfig = {
-    apiKey: "AIzaSyDDwLF6i3Br1IN5maBcfpqKUz3ZDxyX6uw",
-    authDomain: "ganishkha-crackers-store.firebaseapp.com",
-    projectId: "ganishkha-crackers-store",
-    storageBucket: "ganishkha-crackers-store.firebasestorage.app",
-    messagingSenderId: "109389928446",
-    appId: "1:109389928446:web:dd2d7ea7f660a1decfd2af",
-    measurementId: "G-RMHTSTXCJD"
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "ganishkha-crackers-store.firebaseapp.com",
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "ganishkha-crackers-store",
+    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "ganishkha-crackers-store.firebasestorage.app",
+    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "109389928446",
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:109389928446:web:dd2d7ea7f660a1decfd2af",
+    measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "G-RMHTSTXCJD"
 };
+
+if (!firebaseConfig.apiKey) {
+    throw new Error('Missing NEXT_PUBLIC_FIREBASE_API_KEY. Run with: node --env-file=.env scripts/import-products.js');
+}
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
